@@ -286,3 +286,17 @@ def test_non_uuid_token_in_service_logs_not_found(db):
     assert status_code == 404
     assert token is None
 
+
+def test_seed_demo_data_command_is_idempotent(db):
+    from django.core.management import call_command
+
+    call_command("seed_demo_data")
+    call_command("seed_demo_data")
+
+    assert StudentProfile.objects.filter(student_code="UMC-2026-DEMO").count() == 1
+    student = StudentProfile.objects.get(student_code="UMC-2026-DEMO")
+    assert student.courses.count() == 1
+    assert student.experiences.count() == 1
+    assert student.qr_tokens.filter(is_revoked=False).count() == 1
+
+
