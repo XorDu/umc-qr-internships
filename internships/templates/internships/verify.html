@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UMC | Verificación de Expediente de Pasantía</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --err: #ef4444;
+      --warn: #f59e0b;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #64748b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem 1rem;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-valid { background: rgba(16, 185, 129, 0.16); color: var(--ok); border: 1px solid var(--ok); }
+    .badge-invalid { background: rgba(239, 68, 68, 0.16); color: var(--err); border: 1px solid var(--err); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); border: 1px solid var(--warn); }
+    h1 { margin: 0; font-size: 1.2rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+    .meta-item span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .meta-item strong { font-size: 0.95rem; }
+    ul { margin: 0; padding-left: 1.1rem; }
+    li { margin-bottom: 0.45rem; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <div class="header">
+        <div>
+          <h1>Expediente de Pasantía Universitaria</h1>
+          <div style="color: var(--muted); font-size: 0.85rem;">Sistema de Verificación HMAC-SHA256</div>
+        </div>
+        {% if valid %}
+          <span class="badge badge-valid">VERIFICADO ({{ result }})</span>
+        {% else %}
+          <span class="badge badge-invalid">NO VALIDO ({{ result }})</span>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if valid and student %}
+      <section class="card">
+        <h2>Perfil Académico</h2>
+        <div class="meta-grid">
+          <div class="meta-item"><span>Estudiante</span><strong>{{ student.full_name }}</strong></div>
+          <div class="meta-item"><span>Código</span><strong>{{ student.student_code }}</strong></div>
+          <div class="meta-item"><span>Carrera</span><strong>{{ student.career }}</strong></div>
+          <div class="meta-item"><span>Semestre / Índice</span><strong>{{ student.semester }} / {{ student.gpa }}</strong></div>
+          <div class="meta-item"><span>Disponibilidad</span><strong>{{ student.get_availability_status_display }}</strong></div>
+          <div class="meta-item"><span>Solvencia Médica</span><strong>{{ student.get_medical_clearance_status_display }}</strong></div>
+        </div>
+        {% if student.summary %}
+          <p style="margin-top: 0.9rem; margin-bottom: 0;">{{ student.summary }}</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Cursos y Certificaciones</h2>
+        {% if courses %}
+          <ul>
+            {% for c in courses %}
+              <li><strong>{{ c.title }}</strong> — {{ c.institution }} ({{ c.issued_date }}{% if c.hours %}, {{ c.hours }}h{% endif %})</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p style="margin: 0; color: var(--muted);">Sin cursos registrados.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Experiencia</h2>
+        {% if experiences %}
+          <ul>
+            {% for e in experiences %}
+              <li><strong>{{ e.role }}</strong> en {{ e.organization }} ({{ e.start_date }} - {% if e.end_date %}{{ e.end_date }}{% else %}Actualidad{% endif %})</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p style="margin: 0; color: var(--muted);">Sin experiencia registrada.</p>
+        {% endif %}
+      </section>
+    {% else %}
+      <section class="card">
+        <p style="margin: 0;">Este enlace de verificación no es válido, ha expirado o fue revocado por la coordinación académica.</p>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
